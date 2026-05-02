@@ -1,0 +1,1228 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 NutriRunner - Come Inteligente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+        
+        #header {
+            width: 100%;
+            max-width: 1200px;
+            background: #BBDEFB;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+        
+        .header-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        #nivel {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        #puntos {
+            font-size: 24px;
+            font-weight: bold;
+            color: #9C27B0;
+        }
+        
+        #combo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #FFC107;
+        }
+        
+        .vidas {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .corazon {
+            font-size: 24px;
+        }
+        
+        .energia-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #barra-energia {
+            width: 150px;
+            height: 20px;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        #energia-fill {
+            height: 100%;
+            background: #4CAF50;
+            transition: width 0.3s, background 0.3s;
+        }
+        
+        #leyenda {
+            width: 100%;
+            max-width: 1200px;
+            background: #BBDEFB;
+            padding: 15px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            height: 620px;
+            background: #E3F2FD;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(227, 242, 253, 0.95);
+            z-index: 10;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .titulo {
+            font-size: 52px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .subtitulo {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .instrucciones-box {
+            background: white;
+            border: 3px solid #2196F3;
+            border-radius: 15px;
+            padding: 25px 40px;
+            max-width: 600px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .instrucciones-box h3 {
+            color: #2196F3;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .instrucciones-box p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #333;
+            margin: 5px 0;
+        }
+        
+        .menu-opciones {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .participante-box {
+            width: 100%;
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .participante-box label {
+            font-size: 15px;
+            font-weight: bold;
+            color: #333;
+            text-align: left;
+        }
+
+        .participante-box input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #2196F3;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #333;
+            outline: none;
+        }
+
+        .participante-box input:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.18);
+        }
+
+        .mensaje-error {
+            min-height: 18px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #F44336;
+            text-align: left;
+        }
+
+        .historia-panel {
+            width: 90%;
+            max-width: 820px;
+            max-height: 78%;
+            overflow-y: auto;
+            background: white;
+            border: 3px solid #2196F3;
+            border-radius: 15px;
+            padding: 28px 34px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.14);
+        }
+
+        .historia-panel h2 {
+            color: #4CAF50;
+            font-size: 30px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .historia-panel p {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.65;
+            margin: 12px 0;
+        }
+
+        .historia-decisiones {
+            background: #E8F5E9;
+            border-left: 5px solid #4CAF50;
+            border-radius: 8px;
+            margin: 18px 0;
+            padding: 12px 16px;
+        }
+
+        .historia-decisiones p {
+            margin: 8px 0;
+            font-weight: bold;
+        }
+        
+        .btn-menu {
+            font-size: 18px;
+            font-weight: bold;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn-menu:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn-verde { background: #4CAF50; color: white; }
+        .btn-azul { background: #2196F3; color: white; }
+        .btn-morado { background: #9C27B0; color: white; }
+        .btn-gris { background: #757575; color: white; }
+        
+        .emojis-decorativos {
+            display: flex;
+            gap: 60px;
+            margin-top: 30px;
+            font-size: 36px;
+        }
+        
+        .seccion-comida {
+            width: 90%;
+            max-width: 1000px;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .seccion-verde {
+            background: #E8F5E9;
+            border: 3px solid #4CAF50;
+        }
+        
+        .seccion-amarillo {
+            background: #FFF8E1;
+            border: 3px solid #FFC107;
+        }
+        
+        .seccion-rojo {
+            background: #FFEBEE;
+            border: 3px solid #F44336;
+        }
+        
+        .emoji-grande {
+            font-size: 48px;
+        }
+        
+        .info-comida h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        
+        .info-comida p {
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .tabla-container {
+            width: 90%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .tabla-header {
+            background: #9C27B0;
+            color: white;
+            display: grid;
+            grid-template-columns: 80px 150px 100px 120px 100px 100px 150px;
+            padding: 15px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        
+        .tabla-fila {
+            display: grid;
+            grid-template-columns: 80px 150px 100px 120px 100px 100px 150px;
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+        
+        .tabla-fila:nth-child(even) {
+            background: #f9f9f9;
+        }
+        
+        .tabla-fila.oro {
+            background: #FFF9C4;
+            font-weight: bold;
+            color: #B8860B;
+        }
+        
+        .volver-btn {
+            margin-top: 20px;
+            font-size: 16px;
+            padding: 10px 25px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .game-over-screen {
+            background: linear-gradient(180deg, #FFCDD2 0%, #EF9A9A 100%) !important;
+            justify-content: flex-start;
+            overflow-y: auto;
+            padding: 22px 0;
+        }
+        
+        .victoria-screen {
+            background: linear-gradient(180deg, #C8E6C9 0%, #A5D6A7 100%) !important;
+            justify-content: flex-start;
+            overflow-y: auto;
+            padding: 22px 0;
+        }
+        
+        .stats-box {
+            background: white;
+            border: 3px solid #2196F3;
+            border-radius: 15px;
+            padding: 30px 50px;
+            margin: 20px 0;
+        }
+
+        .feedback-box {
+            width: 90%;
+            max-width: 780px;
+            background: white;
+            border: 3px solid #4CAF50;
+            border-radius: 15px;
+            padding: 22px 28px;
+            margin: 10px 0 18px;
+            color: #333;
+            text-align: left;
+        }
+
+        .feedback-box h3 {
+            color: #4CAF50;
+            font-size: 22px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .feedback-box p {
+            font-size: 15px;
+            line-height: 1.55;
+            margin: 9px 0;
+        }
+
+        .feedback-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #2196F3;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .feedback-link:hover {
+            text-decoration: underline;
+        }
+        
+        .stat-line {
+            display: flex;
+            justify-content: space-between;
+            margin: 12px 0;
+            font-size: 16px;
+        }
+        
+        .stat-label {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .stat-value {
+            color: #9C27B0;
+            font-weight: bold;
+        }
+        
+        #nivel-indicador {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: white;
+            border: 2px solid #2196F3;
+            border-radius: 8px;
+            padding: 8px 15px;
+            font-weight: bold;
+            color: #2196F3;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <div class="header-section">
+            <span id="nivel">Nivel: -</span>
+            <span id="puntos">Puntos: 0</span>
+            <span id="combo"></span>
+        </div>
+        <div class="header-section">
+            <div class="energia-container">
+                <span>Energía:</span>
+                <div id="barra-energia">
+                    <div id="energia-fill" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="vidas" id="vidas">
+                <span class="corazon">❤️</span>
+                <span class="corazon">❤️</span>
+                <span class="corazon">❤️</span>
+            </div>
+        </div>
+    </div>
+    
+    <div id="leyenda">
+        🍎 SALUDABLE (+20 pts) | 🍞 INTERMEDIO (+10 pts) | 🍔 ULTRAPROCESADO (-15 pts)
+    </div>
+    
+    <div id="game-container">
+        <canvas id="canvas" width="1200" height="620"></canvas>
+        
+        <div id="nivel-indicador" class="hidden">🎯 Desayuno</div>
+
+        <!-- STORYTELLING INICIAL -->
+        <div id="historia" class="overlay">
+            <div class="historia-panel">
+                <h2>🌆 Año 2045: La ciudad irresistible</h2>
+                <p>Las ciudades brillan más que nunca, pero algo no está bien. En cada esquina hay máquinas expendedoras que ofrecen comida rápida, colorida... y peligrosa. Nadie te obliga a elegirla, pero está diseñada para ser irresistible.</p>
+                <p>Un día despiertas en medio de esta ciudad. Tu misión parece simple: alimentarte. Pero no será tan fácil.</p>
+                <p>Cada nivel te pondrá frente a decisiones:</p>
+                <div class="historia-decisiones">
+                    <p>🍎 Frutas frescas o snacks ultra-procesados</p>
+                    <p>🥦 Comida real o productos llenos de ingredientes que ni puedes pronunciar</p>
+                    <p>💧 Agua o bebidas azucaradas que prometen energía instantánea</p>
+                </div>
+                <p>Los productos ultra-procesados estarán siempre ahí. Brillantes, rápidos, convenientes... y engañosos. Te darán ventajas inmediatas, pero a un costo que descubrirás demasiado tarde.</p>
+                <p>En cambio, elegir alimentos reales no siempre será fácil. Requiere atención, estrategia y decisión. Pero cada buena elección te hará más fuerte, más rápido y más resistente.</p>
+            </div>
+            <button class="btn-menu btn-verde" style="margin-top: 18px;" onclick="mostrarMenuPrincipal()">[ENTER] Continuar</button>
+        </div>
+        
+        <!-- MENU PRINCIPAL -->
+        <div id="menu" class="overlay hidden">
+            <div class="titulo">🎮 NUTRIRUNNER</div>
+            <div class="subtitulo">¡Come Inteligente y Gana Puntos!</div>
+            
+            <div class="instrucciones-box">
+                <h3>📋 CÓMO JUGAR</h3>
+                <p>🎮 Usa ← → o A/D para moverte</p>
+                <p>🍎 Saludable: +20 pts | 🍞 Intermedio: +10 pts | 🍔 Ultraprocesado: -15 pts</p>
+                <p>⚡ Haz COMBOS de saludables para multiplicar puntos</p>
+                <p>❤️ Cuida tu energía y vidas</p>
+            </div>
+            
+            <div class="participante-box">
+                <label for="nombre-participante">Nombre del participante</label>
+                <input id="nombre-participante" type="text" maxlength="24" placeholder="Escribe tu nombre">
+                <div id="error-nombre" class="mensaje-error"></div>
+            </div>
+
+            <div class="menu-opciones">
+                <button class="btn-menu btn-verde" onclick="iniciarJuego()">[ENTER] JUGAR</button>
+                <button class="btn-menu btn-azul" onclick="mostrarInstrucciones()">[I] Instrucciones</button>
+                <button class="btn-menu btn-morado" onclick="mostrarLeaderboard()">[L] Tabla de Clasificación</button>
+            </div>
+            
+            <div class="emojis-decorativos">
+                <span>🍎</span><span>🥗</span><span>💧</span><span>🍗</span><span>🥑</span>
+            </div>
+        </div>
+        
+        <!-- INSTRUCCIONES -->
+        <div id="instrucciones" class="overlay hidden">
+            <div class="titulo" style="font-size: 36px; color: #2196F3;">📋 INSTRUCCIONES</div>
+            
+            <div class="seccion-comida seccion-verde">
+                <span class="emoji-grande">🍎</span>
+                <div class="info-comida">
+                    <h3 style="color: #4CAF50;">SALUDABLES (+20 pts, +energía, +combo)</h3>
+                    <p>Frutas 🍎 | Verduras 🥗 | Agua 💧 | Pollo 🍗 | Aguacate 🥑</p>
+                    <p style="color: #2E7D32; font-style: italic;">✅ Aumentan tu energía y activan combos</p>
+                </div>
+            </div>
+            
+            <div class="seccion-comida seccion-amarillo">
+                <span class="emoji-grande">🍞</span>
+                <div class="info-comida">
+                    <h3 style="color: #FF8F00;">INTERMEDIOS (+10 pts, neutros)</h3>
+                    <p>Pan 🍞 | Queso 🧀 | Huevo 🍳 | Arroz 🍚</p>
+                    <p style="color: #E65100; font-style: italic;">⚠️ No dañan pero no dan combo</p>
+                </div>
+            </div>
+            
+            <div class="seccion-comida seccion-rojo">
+                <span class="emoji-grande">🍔</span>
+                <div class="info-comida">
+                    <h3 style="color: #F44336;">ULTRAPROCESADOS (-15 pts, -energía, -vida)</h3>
+                    <p>Hamburguesa 🍔 | Papas 🍟 | Pizza 🍕 | Gaseosa 🥤 | Dulces 🍬</p>
+                    <p style="color: #C62828; font-style: italic;">❌ Pierdes energía, vidas y se reinicia el combo</p>
+                </div>
+            </div>
+            
+            <button class="volver-btn" onclick="volverMenu()">[ESC] Volver al menú</button>
+        </div>
+        
+        <!-- LEADERBOARD -->
+        <div id="leaderboard" class="overlay hidden">
+            <div class="titulo" style="font-size: 36px; color: #9C27B0; margin-bottom: 20px;">🏆 TABLA DE CLASIFICACIÓN</div>
+            
+            <div class="tabla-container" id="tabla-leaderboard">
+                <div class="tabla-header">
+                    <span>RANK</span><span>JUGADOR</span><span>PTS</span><span>NIVEL</span>
+                    <span>SALUD</span><span>COMBO</span><span>FECHA</span>
+                </div>
+                <div id="leaderboard-body"></div>
+            </div>
+            
+            <button class="volver-btn" onclick="volverMenu()">[ESC] Volver al menú</button>
+        </div>
+        
+        <!-- GAME OVER -->
+        <div id="game-over" class="overlay game-over-screen hidden">
+            <div class="titulo" style="color: #F44336;">💔 GAME OVER</div>
+            <div class="subtitulo" id="razon-gameover">¡Sin energía!</div>
+            
+            <div class="stats-box" id="stats-gameover"></div>
+
+            <div class="feedback-box">
+                <h3>💬 Feedback</h3>
+                <p>Tú eres parte de una nueva generación: alguien que ha descubierto un secreto que muchos han olvidado. Sabes que lo que comes no solo alimenta tu cuerpo... también decide tu energía, tu concentración y hasta tu futuro.</p>
+                <p>No se trata solo de ganar puntos. Se trata de recuperar el control.</p>
+                <p>Se trata de demostrar que, incluso cuando lo fácil está al alcance de la mano... puedes elegir lo correcto.</p>
+                <a class="feedback-link" href="https://foodtank.com/news/2018/02/belgium-inverted-food-pyramid-model/" target="_blank" rel="noopener noreferrer">Visita esta página: Belgium's Inverted Food Pyramid Model</a>
+            </div>
+            
+            <div class="menu-opciones">
+                <button class="btn-menu btn-verde" onclick="volverMenu()">[ENTER] Menú</button>
+                <button class="btn-menu btn-morado" onclick="mostrarLeaderboard()">[L] Tabla</button>
+            </div>
+        </div>
+        
+        <!-- VICTORIA -->
+        <div id="victoria" class="overlay victoria-screen hidden">
+            <div class="titulo" style="color: #4CAF50;">🎉 ¡VICTORIA!</div>
+            <div class="subtitulo">¡Completaste todos los niveles!</div>
+            
+            <div class="stats-box" id="stats-victoria"></div>
+
+            <div class="feedback-box">
+                <h3>💬 Feedback</h3>
+                <p>Tú eres parte de una nueva generación: alguien que ha descubierto un secreto que muchos han olvidado. Sabes que lo que comes no solo alimenta tu cuerpo... también decide tu energía, tu concentración y hasta tu futuro.</p>
+                <p>No se trata solo de ganar puntos. Se trata de recuperar el control.</p>
+                <p>Se trata de demostrar que, incluso cuando lo fácil está al alcance de la mano... puedes elegir lo correcto.</p>
+                <a class="feedback-link" href="https://foodtank.com/news/2018/02/belgium-inverted-food-pyramid-model/" target="_blank" rel="noopener noreferrer">Visita esta página: Belgium's Inverted Food Pyramid Model</a>
+            </div>
+            
+            <div class="menu-opciones">
+                <button class="btn-menu btn-verde" onclick="volverMenu()">[ENTER] Menú</button>
+                <button class="btn-menu btn-morado" onclick="mostrarLeaderboard()">[L] Tabla</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // VARIABLES DEL JUEGO
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let estado = 'HISTORIA';
+        let nivelActual = 0;
+        const niveles = ['Desayuno', 'Media Mañana', 'Almuerzo', 'Merienda', 'Cena'];
+        const horas = ['07:00', '10:30', '13:00', '17:00', '20:30'];
+        
+        let jugadorX = 600;
+        const jugadorY = 580;
+        const velocidad = 8;
+        const avatar = '🧑‍🍳';
+        
+        let puntuacion = 0;
+        let energia = 100;
+        let vidas = 3;
+        let comidasSaludables = 0;
+        let comidasUltraprocesadas = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let nombreParticipante = '';
+        
+        let comidas = [];
+        let particulas = [];
+        let mensajes = [];
+        
+        let tiempoInicio = 0;
+        let ultimoSpawn = 0;
+        const duracionNivel = 15000;
+        
+        let teclas = { ArrowLeft: false, ArrowRight: false, a: false, d: false };
+        let animacionId;
+        
+        // COLORES
+        const colores = {
+            verde: '#4CAF50',
+            verdeClaro: '#E8F5E9',
+            amarillo: '#FFC107',
+            amarilloClaro: '#FFF8E1',
+            rojo: '#F44336',
+            rojoClaro: '#FFEBEE',
+            morado: '#9C27B0',
+            azul: '#2196F3'
+        };
+        
+        // CLASE COMIDA
+        class Comida {
+            constructor(x, tipo) {
+                this.x = x;
+                this.y = -50;
+                this.tipo = tipo;
+                this.velocidad = Math.random() * 4 + 4;
+                this.tamano = 35;
+                
+                const opciones = {
+                    saludable: [
+                        { emoji: '🍎', puntos: 20, nombre: 'Fruta', color: colores.verde, fondo: colores.verdeClaro },
+                        { emoji: '🥗', puntos: 25, nombre: 'Ensalada', color: colores.verde, fondo: colores.verdeClaro },
+                        { emoji: '💧', puntos: 15, nombre: 'Agua', color: colores.azul, fondo: '#E3F2FD' },
+                        { emoji: '🥑', puntos: 20, nombre: 'Aguacate', color: colores.verde, fondo: colores.verdeClaro },
+                        { emoji: '🍗', puntos: 20, nombre: 'Pollo', color: colores.verde, fondo: colores.verdeClaro }
+                    ],
+                    intermedio: [
+                        { emoji: '🍞', puntos: 10, nombre: 'Pan', color: colores.amarillo, fondo: colores.amarilloClaro },
+                        { emoji: '🧀', puntos: 10, nombre: 'Queso', color: colores.amarillo, fondo: colores.amarilloClaro },
+                        { emoji: '🍳', puntos: 10, nombre: 'Huevo', color: colores.amarillo, fondo: colores.amarilloClaro },
+                        { emoji: '🍚', puntos: 10, nombre: 'Arroz', color: colores.amarillo, fondo: colores.amarilloClaro }
+                    ],
+                    ultraprocesado: [
+                        { emoji: '🍔', puntos: -15, nombre: 'Hamburguesa', color: colores.rojo, fondo: colores.rojoClaro },
+                        { emoji: '🍟', puntos: -10, nombre: 'Papas', color: colores.rojo, fondo: colores.rojoClaro },
+                        { emoji: '🍕', puntos: -15, nombre: 'Pizza', color: colores.rojo, fondo: colores.rojoClaro },
+                        { emoji: '🥤', puntos: -10, nombre: 'Gaseosa', color: colores.rojo, fondo: colores.rojoClaro },
+                        { emoji: '🍪', puntos: -10, nombre: 'Galletas', color: colores.rojo, fondo: colores.rojoClaro },
+                        { emoji: '🍬', puntos: -10, nombre: 'Dulces', color: colores.rojo, fondo: colores.rojoClaro }
+                    ]
+                };
+                
+                const datos = opciones[tipo][Math.floor(Math.random() * opciones[tipo].length)];
+                this.emoji = datos.emoji;
+                this.puntos = datos.puntos;
+                this.nombre = datos.nombre;
+                this.color = datos.color;
+                this.colorFondo = datos.fondo;
+            }
+            
+            mover() {
+                this.y += this.velocidad;
+            }
+            
+            dibujar() {
+                // Sombra
+                ctx.fillStyle = '#E0E0E0';
+                ctx.beginPath();
+                ctx.ellipse(this.x, this.y + 35, 25, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Círculo de fondo
+                ctx.fillStyle = this.colorFondo;
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.tamano, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                
+                // Emoji
+                ctx.font = '28px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(this.emoji, this.x, this.y);
+                
+                // Nombre arriba
+                ctx.font = 'bold 12px Arial';
+                ctx.fillStyle = this.color;
+                ctx.fillText(this.nombre, this.x, this.y - 50);
+                
+                // Puntos abajo
+                ctx.font = 'bold 13px Arial';
+                const puntosTexto = this.puntos > 0 ? `+${this.puntos}` : this.puntos;
+                ctx.fillText(puntosTexto, this.x, this.y + 50);
+            }
+        }
+        
+        // CLASE PARTICULA
+        class Particula {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 12;
+                this.vy = Math.random() * -10 - 4;
+                this.color = color;
+                this.vida = 40;
+                this.tamano = Math.random() * 6 + 6;
+            }
+            
+            actualizar() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.5;
+                this.vida--;
+            }
+            
+            dibujar() {
+                ctx.globalAlpha = this.vida / 40;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.tamano / 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+        
+        // FUNCIONES DE JUEGO
+        function mostrarMenuPrincipal() {
+            estado = 'MENU';
+            document.getElementById('historia').classList.add('hidden');
+            document.getElementById('menu').classList.remove('hidden');
+            document.getElementById('instrucciones').classList.add('hidden');
+            document.getElementById('leaderboard').classList.add('hidden');
+            document.getElementById('game-over').classList.add('hidden');
+            document.getElementById('victoria').classList.add('hidden');
+            document.getElementById('nivel-indicador').classList.add('hidden');
+        }
+
+        function iniciarJuego() {
+            const inputNombre = document.getElementById('nombre-participante');
+            const errorNombre = document.getElementById('error-nombre');
+            const nombreIngresado = inputNombre.value.trim();
+
+            if (!nombreIngresado) {
+                errorNombre.textContent = 'Escribe el nombre del participante para iniciar.';
+                inputNombre.focus();
+                return;
+            }
+
+            nombreParticipante = nombreIngresado;
+            localStorage.setItem('nutrirunner_ultimo_nombre', nombreParticipante);
+            errorNombre.textContent = '';
+
+            estado = 'JUGANDO';
+            document.getElementById('historia').classList.add('hidden');
+            document.getElementById('menu').classList.add('hidden');
+            document.getElementById('instrucciones').classList.add('hidden');
+            document.getElementById('leaderboard').classList.add('hidden');
+            document.getElementById('game-over').classList.add('hidden');
+            document.getElementById('victoria').classList.add('hidden');
+            document.getElementById('nivel-indicador').classList.remove('hidden');
+            
+            nivelActual = 0;
+            puntuacion = 0;
+            energia = 100;
+            vidas = 3;
+            comidasSaludables = 0;
+            comidasUltraprocesadas = 0;
+            combo = 0;
+            maxCombo = 0;
+            comidas = [];
+            particulas = [];
+            mensajes = [];
+            jugadorX = 600;
+            
+            tiempoInicio = Date.now();
+            ultimoSpawn = Date.now();
+            
+            actualizarUI();
+            gameLoop();
+        }
+        
+        function volverMenu() {
+            estado = 'MENU';
+            cancelAnimationFrame(animacionId);
+            document.getElementById('historia').classList.add('hidden');
+            document.getElementById('menu').classList.remove('hidden');
+            document.getElementById('instrucciones').classList.add('hidden');
+            document.getElementById('leaderboard').classList.add('hidden');
+            document.getElementById('game-over').classList.add('hidden');
+            document.getElementById('victoria').classList.add('hidden');
+            document.getElementById('nivel-indicador').classList.add('hidden');
+            
+            // Limpiar canvas
+            ctx.fillStyle = '#E3F2FD';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        function mostrarInstrucciones() {
+            document.getElementById('menu').classList.add('hidden');
+            document.getElementById('instrucciones').classList.remove('hidden');
+        }
+        
+        function mostrarLeaderboard() {
+            cargarLeaderboard();
+            document.getElementById('menu').classList.add('hidden');
+            document.getElementById('game-over').classList.add('hidden');
+            document.getElementById('victoria').classList.add('hidden');
+            document.getElementById('leaderboard').classList.remove('hidden');
+        }
+        
+        function spawnComida() {
+            const x = Math.random() * 1000 + 100;
+            const r = Math.random();
+            
+            let tipo;
+            if (r < 0.4) tipo = 'saludable';
+            else if (r < 0.7) tipo = 'intermedio';
+            else tipo = 'ultraprocesado';
+            
+            comidas.push(new Comida(x, tipo));
+        }
+        
+        function procesarCaptura(comida, index) {
+            let puntos = comida.puntos;
+            
+            if (comida.tipo === 'saludable') {
+                comidasSaludables++;
+                energia = Math.min(100, energia + 10);
+                combo++;
+                maxCombo = Math.max(maxCombo, combo);
+                
+                if (combo > 1) {
+                    const bonus = combo * 5;
+                    puntos += bonus;
+                    mensajes.push({
+                        texto: `+${puntos} 🔥 COMBO x${combo}!`,
+                        color: colores.verde,
+                        x: jugadorX,
+                        y: jugadorY - 60,
+                        vida: 70,
+                        tamano: 16
+                    });
+                } else {
+                    mensajes.push({
+                        texto: `+${puntos} ✅ ${comida.nombre}`,
+                        color: colores.verde,
+                        x: jugadorX,
+                        y: jugadorY - 60,
+                        vida: 70,
+                        tamano: 16
+                    });
+                }
+                
+                for (let i = 0; i < 10; i++) {
+                    particulas.push(new Particula(comida.x, comida.y, colores.verde));
+                }
+                
+            } else if (comida.tipo === 'intermedio') {
+                combo = 0;
+                mensajes.push({
+                    texto: `+${puntos} ${comida.nombre}`,
+                    color: colores.amarillo,
+                    x: jugadorX,
+                    y: jugadorY - 60,
+                    vida: 70,
+                    tamano: 16
+                });
+                
+                for (let i = 0; i < 10; i++) {
+                    particulas.push(new Particula(comida.x, comida.y, colores.amarillo));
+                }
+                
+            } else {
+                comidasUltraprocesadas++;
+                energia = Math.max(0, energia - 15);
+                combo = 0;
+                vidas--;
+                
+                mensajes.push({
+                    texto: `${puntos} ❌ ${comida.nombre}`,
+                    color: colores.rojo,
+                    x: jugadorX,
+                    y: jugadorY - 60,
+                    vida: 70,
+                    tamano: 16
+                });
+                
+                for (let i = 0; i < 10; i++) {
+                    particulas.push(new Particula(comida.x, comida.y, colores.rojo));
+                }
+            }
+            
+            puntuacion += puntos;
+            comidas.splice(index, 1);
+            actualizarUI();
+        }
+        
+        function actualizarUI() {
+            document.getElementById('nivel').textContent = `Nivel: ${niveles[nivelActual]} (${horas[nivelActual]})`;
+            document.getElementById('puntos').textContent = `Puntos: ${puntuacion}`;
+            document.getElementById('combo').textContent = combo > 1 ? `🔥 Combo x${combo}!` : '';
+            
+            const vidasContainer = document.getElementById('vidas');
+            vidasContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const span = document.createElement('span');
+                span.className = 'corazon';
+                span.textContent = i < vidas ? '❤️' : '🖤';
+                vidasContainer.appendChild(span);
+            }
+            
+            const energiaFill = document.getElementById('energia-fill');
+            energiaFill.style.width = `${energia}%`;
+            energiaFill.style.background = energia > 50 ? colores.verde : energia > 25 ? colores.amarillo : colores.rojo;
+            
+            document.getElementById('nivel-indicador').textContent = `🎯 ${niveles[nivelActual]}`;
+        }
+        
+        function gameOver() {
+            estado = 'GAME_OVER';
+            guardarPuntuacion();
+            
+            document.getElementById('razon-gameover').textContent = energia <= 0 ? '¡Te quedaste sin energía!' : '¡Perdiste todas tus vidas!';
+            
+            const statsHTML = `
+                <div class="stat-line"><span class="stat-label">🏆 Puntuación Final:</span><span class="stat-value">${puntuacion}</span></div>
+                <div class="stat-line"><span class="stat-label">📍 Nivel Alcanzado:</span><span class="stat-value">${niveles[nivelActual]}</span></div>
+                <div class="stat-line"><span class="stat-label">🍎 Saludables:</span><span class="stat-value">${comidasSaludables}</span></div>
+                <div class="stat-line"><span class="stat-label">🍔 Ultraprocesados:</span><span class="stat-value">${comidasUltraprocesadas}</span></div>
+                <div class="stat-line"><span class="stat-label">🔥 Combo Máximo:</span><span class="stat-value">x${maxCombo}</span></div>
+                <div class="stat-line"><span class="stat-label">⚡ Energía Final:</span><span class="stat-value">${energia}%</span></div>
+            `;
+            document.getElementById('stats-gameover').innerHTML = statsHTML;
+            document.getElementById('game-over').classList.remove('hidden');
+        }
+        
+        function victoria() {
+            estado = 'VICTORIA';
+            guardarPuntuacion();
+            
+            const statsHTML = `
+                <div class="stat-line"><span class="stat-label">🏆 Puntuación Final:</span><span class="stat-value">${puntuacion}</span></div>
+                <div class="stat-line"><span class="stat-label">📍 Nivel Alcanzado:</span><span class="stat-value">${niveles[nivelActual]}</span></div>
+                <div class="stat-line"><span class="stat-label">🍎 Saludables:</span><span class="stat-value">${comidasSaludables}</span></div>
+                <div class="stat-line"><span class="stat-label">🍔 Ultraprocesados:</span><span class="stat-value">${comidasUltraprocesadas}</span></div>
+                <div class="stat-line"><span class="stat-label">🔥 Combo Máximo:</span><span class="stat-value">x${maxCombo}</span></div>
+                <div class="stat-line"><span class="stat-label">⚡ Energía Final:</span><span class="stat-value">${energia}%</span></div>
+            `;
+            document.getElementById('stats-victoria').innerHTML = statsHTML;
+            document.getElementById('victoria').classList.remove('hidden');
+        }
+        
+        function guardarPuntuacion() {
+            const entrada = {
+                nombre: nombreParticipante || 'Participante',
+                puntuacion: puntuacion,
+                fecha: new Date().toLocaleString(),
+                nivelMax: niveles[nivelActual],
+                saludables: comidasSaludables,
+                ultraprocesados: comidasUltraprocesadas,
+                comboMax: maxCombo
+            };
+            
+            let leaderboard = JSON.parse(localStorage.getItem('nutrirunner_leaderboard') || '[]');
+            leaderboard.push(entrada);
+            leaderboard.sort((a, b) => b.puntuacion - a.puntuacion);
+            leaderboard = leaderboard.slice(0, 10);
+            localStorage.setItem('nutrirunner_leaderboard', JSON.stringify(leaderboard));
+        }
+        
+        function cargarLeaderboard() {
+            const leaderboard = JSON.parse(localStorage.getItem('nutrirunner_leaderboard') || '[]');
+            const body = document.getElementById('leaderboard-body');
+            body.innerHTML = '';
+            
+            if (leaderboard.length === 0) {
+                body.innerHTML = '<div style="text-align: center; padding: 40px; color: #999;">No hay puntuaciones registradas aún</div>';
+                return;
+            }
+            
+            leaderboard.forEach((entrada, i) => {
+                const fila = document.createElement('div');
+                fila.className = `tabla-fila ${i === 0 ? 'oro' : ''}`;
+                fila.innerHTML = `
+                    <span>#${i + 1}</span>
+                    <span>${entrada.nombre}</span>
+                    <span>${entrada.puntuacion}</span>
+                    <span>${entrada.nivelMax}</span>
+                    <span>${entrada.saludables}</span>
+                    <span>x${entrada.comboMax}</span>
+                    <span>${entrada.fecha}</span>
+                `;
+                body.appendChild(fila);
+            });
+        }
+        
+        function gameLoop() {
+            if (estado !== 'JUGANDO') return;
+            
+            const ahora = Date.now();
+            
+            // Mover jugador
+            if (teclas.ArrowLeft || teclas.a) jugadorX -= velocidad;
+            if (teclas.ArrowRight || teclas.d) jugadorX += velocidad;
+            jugadorX = Math.max(50, Math.min(1150, jugadorX));
+            
+            // Spawn comidas
+            if (ahora - ultimoSpawn > Math.random() * 700 + 800) {
+                spawnComida();
+                ultimoSpawn = ahora;
+            }
+            
+            // Actualizar comidas
+            for (let i = comidas.length - 1; i >= 0; i--) {
+                comidas[i].mover();
+                
+                const dist = Math.hypot(comidas[i].x - jugadorX, comidas[i].y - jugadorY);
+                if (dist < 50) {
+                    procesarCaptura(comidas[i], i);
+                } else if (comidas[i].y > 650) {
+                    comidas.splice(i, 1);
+                }
+            }
+            
+            // Actualizar partículas
+            for (let i = particulas.length - 1; i >= 0; i--) {
+                particulas[i].actualizar();
+                if (particulas[i].vida <= 0) particulas.splice(i, 1);
+            }
+            
+            // Actualizar mensajes
+            for (let i = mensajes.length - 1; i >= 0; i--) {
+                mensajes[i].y -= 1;
+                mensajes[i].vida--;
+                if (mensajes[i].vida <= 0) mensajes.splice(i, 1);
+            }
+            
+            // Verificar fin de nivel
+            const tiempoNivel = ahora - tiempoInicio;
+            if (tiempoNivel > duracionNivel * (nivelActual + 1)) {
+                if (nivelActual < niveles.length - 1) {
+                    nivelActual++;
+                    comidas = [];
+                    mensajes.push({
+                        texto: `¡NIVEL ${niveles[nivelActual]}!`,
+                        color: colores.morado,
+                        x: 600,
+                        y: 200,
+                        vida: 120,
+                        tamano: 32,
+                        centro: true
+                    });
+                    actualizarUI();
+                } else {
+                    victoria();
+                    return;
+                }
+            }
+            
+            // Verificar game over
+            if (energia <= 0 || vidas <= 0) {
+                gameOver();
+                return;
+            }
+            
+            // DIBUJAR
+            ctx.fillStyle = '#E3F2FD';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Líneas decorativas
+            ctx.strokeStyle = '#E1F5FE';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 1200; i += 100) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, 620);
+                ctx.stroke();
+            }
+            
+            // Línea de suelo
+            ctx.strokeStyle = '#90CAF9';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, 620);
+            ctx.lineTo(1200, 620);
+            ctx.stroke();
+            
+            // Sombra del jugador
+            ctx.fillStyle = '#BDBDBD';
+            ctx.beginPath();
+            ctx.ellipse(jugadorX, jugadorY + 35, 30, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Jugador
+            ctx.font = '56px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(avatar, jugadorX, jugadorY);
+            
+            // Icono de comer
+            ctx.font = '20px Arial';
+            ctx.fillText('🍽️', jugadorX, jugadorY - 45);
+            
+            // Comidas
+            comidas.forEach(c => c.dibujar());
+            
+            // Partículas
+            particulas.forEach(p => p.dibujar());
+            
+            // Mensajes
+            mensajes.forEach(m => {
+                ctx.font = `bold ${m.tamano || 14}px Arial`;
+                ctx.fillStyle = m.color;
+                ctx.textAlign = m.centro ? 'center' : 'center';
+                ctx.fillText(m.texto, m.x, m.y);
+            });
+            
+            animacionId = requestAnimationFrame(gameLoop);
+        }
+        
+        // CONTROLES DE TECLADO
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') teclas.ArrowLeft = true;
+            if (e.key === 'ArrowRight') teclas.ArrowRight = true;
+            if (e.key === 'a' || e.key === 'A') teclas.a = true;
+            if (e.key === 'd' || e.key === 'D') teclas.d = true;
+            
+            if (estado === 'HISTORIA') {
+                if (e.key === 'Enter') mostrarMenuPrincipal();
+            } else if (estado === 'MENU') {
+                if (e.key === 'Enter') iniciarJuego();
+                if (e.key === 'i' || e.key === 'I') mostrarInstrucciones();
+                if (e.key === 'l' || e.key === 'L') mostrarLeaderboard();
+            } else if (estado === 'JUGANDO') {
+                if (e.key === 'Escape') volverMenu();
+            } else if (estado === 'GAME_OVER' || estado === 'VICTORIA') {
+                if (e.key === 'Enter') volverMenu();
+                if (e.key === 'l' || e.key === 'L') mostrarLeaderboard();
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft') teclas.ArrowLeft = false;
+            if (e.key === 'ArrowRight') teclas.ArrowRight = false;
+            if (e.key === 'a' || e.key === 'A') teclas.a = false;
+            if (e.key === 'd' || e.key === 'D') teclas.d = false;
+        });
+        
+        // Prevenir scroll con flechas
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+                e.preventDefault();
+            }
+        });
+
+        const nombreGuardado = localStorage.getItem('nutrirunner_ultimo_nombre');
+        if (nombreGuardado) {
+            document.getElementById('nombre-participante').value = nombreGuardado;
+        }
+    </script>
+</body>
+</html>
